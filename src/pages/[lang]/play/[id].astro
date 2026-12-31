@@ -1,0 +1,102 @@
+---
+import globalStyles from '../../../styles/global.css?inline';
+import { puzzles } from '../../../data/play';
+
+export function getStaticPaths() {
+ return (['ja','ko'] as const).flatMap(lang => puzzles.map(({id}, index) => ({
+  params: {lang,id}, props: {lang,index}
+ })));
+}
+const {lang,index} = Astro.props;
+const puzzle = puzzles[index];
+const ja = lang === 'ja';
+const other = ja ? 'ko' : 'ja';
+const [level,title] = puzzle[lang];
+const edges = [];
+for (let r=0;r<4;r++) for (let c=0;c<4;c++) {
+ if(c<3) edges.push({r,c,h:true,key:`h-${r}-${c}`});
+ if(r<3) edges.push({r,c,h:false,key:`v-${r}-${c}`});
+}
+const next = puzzles[(index+1)%puzzles.length];
+---
+<!doctype html>
+<html lang={lang}>
+<head>
+ <style is:inline set:html={globalStyles} />
+ <meta charset="utf-8"/>
+ <meta name="viewport" content="width=device-width, initial-scale=1"/>
+ <meta name="robots" content="noindex"/>
+ <title>{title} | Loop Logic</title>
+ <link rel="canonical" href={new URL(Astro.url.pathname,Astro.site)}/>
+</head>
+<body>
+<main data-puzzle={puzzle.id}>
+ <header><strong><img src="/images/icon.png" alt="" width="32" height="32"/>Loop Logic</strong>
+ <a lang={other} href={`/${other}/play/${puzzle.id}/`}>{ja?'한국어':'日本語'}</a></header>
+ <div class="level">0{index+1} / 03　{level}</div>
+ <h1>{title}</h1>
+ <p>{ja?'数字の周りに、その数だけ線を引いて、枝分かれのない輪をひとつ作ろう。':'숫자 주위에 그 수만큼 선을 그어 갈라지지 않는 하나의 고리를 만드세요.'}</p>
+ <div class="board" role="group" aria-label={title}>
+  {puzzle.clues.map((row,r)=>row.map((n,c)=>n!==null&&<b data-cell={`${r}-${c}`} style={`left:${25+c*25}%;top:${25+r*25}%`}>{n}</b>))}
+  {[0,1,2,3].map(r=>[0,1,2,3].map(c=><i style={`left:${12.5+c*25}%;top:${12.5+r*25}%`}/>))}
+  {edges.map(({r,c,h,key})=><button class={h?'horizontal':'vertical'} data-edge={key}
+   style={`left:${12.5+c*25+(h?12.5:0)}%;top:${12.5+r*25+(h?0:12.5)}%`}
+   disabled={puzzle.fixed.includes(key)} aria-pressed={puzzle.fixed.includes(key)?'true':'false'}
+   aria-label={ja?`${r+1}行${c+1}列 ${h?'横':'縦'}`:`${r+1}행 ${c+1}열 ${h?'가로':'세로'}`}/>)}
+ </div>
+ <noscript>{ja?'JavaScriptを有効にしてください。':'자바스크립트를 켜 주세요.'}</noscript>
+ <p id="status" role="status"></p>
+ <div class="actions">
+  <button id="reset">{ja?'リセット':'초기화'}</button>
+  <button id="hint">{ja?'ヒント':'힌트'}</button>
+  <a id="next" hidden href={`/${lang}/play/${next.id}/?from=next`}>{index===2?(ja?'第1問へ':'첫 문제로'):(ja?'次の問題':'다음 문제')} →</a>
+  <button id="share">{ja?'問題を共有':'문제 공유'}</button>
+ </div>
+ <div id="result" role="status"></div>
+ <input hidden readonly aria-label={ja?'共有リンク':'공유 링크'}/>
+ <footer>
+  {ja?'アプリでもっと遊ぶ':'앱에서 더 풀어 보기'}
+  <nav>
+   <a data-store="apple" data-placement="play" href={`https://apps.apple.com/${ja?'jp':'kr'}/app/loop-logic/id6758883537`}>App Store ↗</a>
+   <a data-store="google" data-placement="play" href="https://play.google.com/store/apps/details?id=ch.overpatch.looplogic">Google Play ↗</a>
+  </nav>
+ </footer>
+</main>
+<script>import '../../../scripts/play';</script>
+</body>
+</html>
+<style>
+main{width:min(100% - 28px,420px);margin:auto;padding:14px 0 24px;text-align:center;font-size:14px}
+header,strong,.actions,nav{display:flex;align-items:center;gap:8px}
+header{justify-content:space-between;margin-bottom:14px}
+strong{font-size:18px}
+img{border-radius:8px}
+header a,nav a{padding:10px;color:var(--accent)}
+.level{color:#85ecc7;font-weight:bold;letter-spacing:.08em}
+h1{font-size:clamp(20px,5vw,25px);margin:5px 0}
+p{margin:6px auto;line-height:1.55;color:var(--muted);max-width:25em;word-break:keep-all;overflow-wrap:anywhere}
+.board{position:relative;width:min(100%,max(282px,45svh),364px);aspect-ratio:1;margin:12px auto;background:#14172a;border-radius:24px;box-shadow:inset 0 0 0 1px var(--border)}
+.board>*{position:absolute;transform:translate(-50%,-50%)}
+i{width:9px;height:9px;background:white;border-radius:50%;z-index:1;pointer-events:none}
+b{font-size:26px}
+button{border:none;color:inherit;cursor:pointer;touch-action:manipulation}
+.board button{padding:0;background:transparent}
+.horizontal{width:25%;height:12%}
+.vertical{height:25%;width:12%}
+.board button::before{content:"";display:block;margin:auto;background:#424965;height:2px;width:100%;border-radius:4px}
+.board .vertical::before{height:100%;width:2px}
+.board [aria-pressed=true]::before{background:#b5a2ff;height:6px}
+.board .vertical[aria-pressed=true]::before{height:100%;width:6px}
+.board :disabled{cursor:default;opacity:1}
+.board [data-fixed]::before,.board.done [aria-pressed=true]::before{background:#85ecc7}
+.ok,#result,#status.clear{color:#85ecc7}
+.error{color:#ff929b}
+.board .error::before{background:#ff929b}
+.board .target::before{box-shadow:0 0 0 4px #ffda78}
+#status{min-height:3.1em;color:var(--text)}
+.actions>*{flex:1;background:#252940;padding:13px 0;border-radius:14px;font-weight:bold}
+#hint,#next{background:var(--accent);color:#121426}
+#result:not(:empty),input{margin-top:10px;width:100%}
+footer{border-top:1px solid var(--border);margin-top:16px;padding-top:12px;color:var(--muted)}
+nav{justify-content:center;font-weight:bold}
+</style>
