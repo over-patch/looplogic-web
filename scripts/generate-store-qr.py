@@ -6,6 +6,7 @@ from qrcode.image.svg import SvgPathFillImage
 DESTINATIONS = {
     "app-store-ja": "https://apps.apple.com/jp/app/loop-logic/id6758883537",
     "app-store-en": "https://apps.apple.com/us/app/loop-logic/id6758883537",
+    "app-store-ko": "https://apps.apple.com/kr/app/loop-logic/id6758883537",
     "google-play": "https://play.google.com/store/apps/details?id=ch.overpatch.looplogic",
 }
 

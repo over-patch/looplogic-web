@@ -1,23 +1,22 @@
 ---
+import { languages, translate, type Language } from '../data/languages';
 interface Props {
-  lang: 'en' | 'ja';
+  lang: Language;
   page?: '' | 'privacy' | 'terms';
 }
 const { lang, page = '' } = Astro.props;
-const languages = [
-  { code: 'en', label: 'English', path: '/en/' },
-  { code: 'ja', label: '日本語', path: '/ja/' },
-];
-const label = lang === 'ja' ? '言語' : 'Language';
+const t = translate(lang);
+const choices = languages.filter(l => !page || l.code !== 'ko');
+const label = t('言語', 'Language', '언어');
 ---
 <details class="language-switcher" data-language-switcher>
-  <summary aria-label={lang === 'ja' ? '表示言語を選択' : 'Choose language'}>
+  <summary aria-label={t('表示言語を選択', 'Choose language', '언어 선택')}>
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9" /><ellipse cx="12" cy="12" rx="4" ry="9" /><path d="M3 12h18" /></svg>
     <span class="language-label">{label}</span>
     <svg class="language-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m3 4.5 3 3 3-3" /></svg>
   </summary>
   <ul aria-label={label}>
-    {languages.map(language => <li><a href={`${language.path}${page ? `${page}/` : ''}`} lang={language.code} hreflang={language.code} data-language-choice={language.code} aria-current={language.code === lang ? 'page' : undefined}>
+    {choices.map(language => <li><a href={`/${language.code}/${page ? `${page}/` : ''}`} lang={language.code} hreflang={language.code} data-language-choice={language.code} aria-current={language.code === lang ? 'page' : undefined}>
       <span>{language.label}</span>
       {language.code === lang && <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m3 8 3 3 7-7" /></svg>}
     </a></li>)}

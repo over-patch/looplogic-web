@@ -1,23 +1,25 @@
 ---
 import { adventureBuffs, adventureRun } from '../data/adventure-run';
-interface Props { ja: boolean; }
-const { ja } = Astro.props;
-const l = ja ? 0 : 1;
+import { type Language, translate } from '../data/languages';
+interface Props { lang: Language }
+const { lang } = Astro.props;
+const t = translate(lang);
+const l = lang === 'ja' ? 0 : lang === 'en' ? 1 : 2;
 ---
 <div class="run-example" data-adventure-run>
- <div class="run-example-heading"><p class="eyebrow">ONE POSSIBLE RUN</p><span>{ja ? 'あるランの選択例' : 'An example build'}</span></div>
- <div class="run-navigation" aria-label={ja ? '選択例のステージを切り替える' : 'Explore the stages of this example'} hidden>
-  {adventureRun.map((_,i)=><button type="button" data-run-stage={i} aria-controls={`run-stage-${i}`} aria-pressed={i===0?'true':'false'}><span>STAGE</span><strong>0{i+1}</strong></button>)}
+ <div class="run-example-heading"><p class="eyebrow">{lang === 'ko' ? '어드벤처' : 'ONE POSSIBLE RUN'}</p><span>{t('あるランの選択例', 'An example build', '버프 조합 예시')}</span></div>
+ <div class="run-navigation" aria-label={t('選択例のステージを切り替える', 'Explore the stages of this example', '예시의 스테이지 선택')} hidden>
+  {adventureRun.map((_,i)=><button type="button" data-run-stage={i} aria-controls={`run-stage-${i}`} aria-pressed={i===0?'true':'false'}><span>{lang === 'ko' ? '단계' : 'STAGE'}</span><strong>0{i+1}</strong></button>)}
  </div>
  <div class="run-panels">{adventureRun.map((stage,i)=><section id={`run-stage-${i}`} data-run-panel={i} aria-labelledby={`run-title-${i}`}>
-  <p class="run-step-label">STAGE 0{i+1} / 04</p><h3 id={`run-title-${i}`}>{stage.title[l]}</h3>
-  <p class="run-options-label">{ja ? '提示された3択' : 'Three offered buffs'}</p>
-  <ul class="run-options">{stage.options.map(key=>{const buff=adventureBuffs[key]; return <li class:list={{'is-picked':key===stage.pick}}><span class="buff-mark" aria-hidden="true">{buff.mark}</span><div><span class="buff-tier">TIER {buff.tier}</span><strong>{ja?buff.ja:buff.en}</strong></div>{key===stage.pick&&<span class="picked-label">{ja?'選択':'Picked'}</span>}</li>})}</ul>
+  <p class="run-step-label">{lang === 'ko' ? '스테이지' : 'STAGE'} 0{i+1} / 04</p><h3 id={`run-title-${i}`}>{stage.title[l]}</h3>
+  <p class="run-options-label">{t('提示された3択', 'Three offered buffs', '세 가지 버프 후보')}</p>
+  <ul class="run-options">{stage.options.map(key=>{const buff=adventureBuffs[key]; return <li class:list={{'is-picked':key===stage.pick}}><span class="buff-mark" aria-hidden="true">{buff.mark}</span><div><span class="buff-tier">{lang === 'ko' ? '티어' : 'TIER'} {buff.tier}</span><strong>{buff[lang]}</strong></div>{key===stage.pick&&<span class="picked-label">{t('選択', 'Picked', '선택')}</span>}</li>})}</ul>
   <p class="run-reason">{stage.reason[l]}</p>
-  <div class="run-build"><p>{ja ? 'このステージに持ち込むバフ' : 'Your build for this stage'}</p><ul>{stage.build.map(key=><li>{ja?adventureBuffs[key].ja:adventureBuffs[key].en}</li>)}</ul><p class="run-effect">{stage.effect[l]}</p></div>
+  <div class="run-build"><p>{t('このステージに持ち込むバフ', 'Your build for this stage', '이번 스테이지에 적용되는 버프')}</p><ul>{stage.build.map(key=><li>{adventureBuffs[key][lang]}</li>)}</ul><p class="run-effect">{stage.effect[l]}</p></div>
  </section>)}</div>
- <div class="run-result"><span>{ja ? '4ステージのクリアタイムを合計' : 'Add the clear times of all 4 stages'}</span><strong>{ja ? '合計タイムで、月間ランキングへ。' : 'One total time. The monthly leaderboard.'}</strong></div>
- <p class="run-note">{ja ? '仕組みを伝えるための選択例です。実際の画面・抽選の再現ではありません。候補はランダムで、毎回この組み合わせが出るとは限りません。' : 'An illustration of one possible build, not the actual game UI or a simulated draw. Buffs are offered at random; this combination is not guaranteed.'}</p>
+ <div class="run-result"><span>{t('4ステージのクリアタイムを合計', 'Add the clear times of all 4 stages', '네 스테이지의 클리어 시간을 합산해요')}</span><strong>{t('合計タイムで、月間ランキングへ。', 'One total time. The monthly leaderboard.', '합산 기록으로 월간 랭킹에 도전하세요.')}</strong></div>
+ <p class="run-note">{t('仕組みを伝えるための選択例です。実際の画面・抽選の再現ではありません。候補はランダムで、毎回この組み合わせが出るとは限りません。', 'An illustration of one possible build, not the actual game UI or a simulated draw. Buffs are offered at random; this combination is not guaranteed.', '이해를 돕기 위한 예시예요. 실제 게임에서는 버프 후보가 무작위로 나오므로 매번 조합이 달라질 수 있어요.')}</p>
 </div>
 <script>
  import '../scripts/adventure-run';

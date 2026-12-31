@@ -1,0 +1,87 @@
+---
+import '../styles/practice.css';
+import { practiceCopy } from '../data/practice-copy.ts';
+import AppScreen from './AppScreen.astro';
+import StoreLinks from './StoreLinks.astro';
+import { translate, type Language } from '../data/languages';
+interface Props { lang: Language }
+const { lang } = Astro.props;
+const copy = practiceCopy(lang);
+const t = translate(lang);
+---
+<section id="try-puzzle" class="practice" aria-labelledby="game-heading">
+ <canvas id="sky" aria-hidden="true"></canvas>
+ <div id="how" class="game-layout">
+  <div class="game-intro">
+   <h1 id="game-heading">{t('点をつないで、', 'Connect the dots.', '점을 이어')}<br/><span>{t('ひとつの輪に。', 'Make one loop.', '하나의 고리로')}</span></h1>
+   <p class="game-rule">{t('数字のまわりに、その数だけ線を引こう。', 'Each number tells you how many sides need a line.', '숫자 주위에 그 수만큼 선을 그어 보세요.')}</p>
+  </div>
+  <section class="guide">
+<div id="bot" aria-hidden="true"><canvas id="sprite" width="40" height="40"></canvas></div>
+<div class="talk" aria-live="polite" aria-atomic="true"><h2 id="title">{copy.tap}</h2><p id="message">{copy.start}</p></div>
+</section>
+<div class="game-player">
+<section id="console" aria-label={t('パズル', 'Puzzle', '퍼즐')}>
+<div class="readout"><span id="goal"></span><span id="score"></span></div>
+<div id="board" role="group" aria-label={t('3かける3の盤面', '3 by 3 puzzle board', '3행 3열 퍼즐 보드')}></div>
+</section>
+<div id="controls">
+<button id="undo" hidden><svg viewBox="0 0 24 24"><path d="M9 5 3 11l6 6M4 11h10q7 0 7 7v1"/></svg>{t('戻す', 'Undo', '실행 취소')}</button>
+<button id="retry" hidden><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3.4 10a8.7 8.7 0 1 1 1.4 7"/></svg>{t('やり直す', 'Reset', '다시 하기')}</button>
+<button id="hint"><svg viewBox="0 0 24 24"><path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zM10 21h4M9 8a3 3 0 0 1 3-3"/></svg>{t('ヒント', 'Hint', '힌트')}</button>
+<button id="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9a2.8 2.8 0 1 1 4.2 2.5Q12 12.4 12 14m0 3v.1"/></svg>{t('遊び方', 'Rules', '게임 방법')}</button>
+<button id="next" hidden><span></span><svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
+</div>
+<div class="picker" id="picker" hidden>
+<div id="switch" role="group" aria-label={t('モードを選ぶ', 'Choose a mode', '모드 선택')}>
+<button id="learn" aria-pressed="true">{t('練習', 'Learn', '연습')}</button>
+<button id="classic" aria-pressed="false">{t('通常', 'Classic', '일반')}</button>
+<button id="symbol" aria-pressed="false"><b aria-hidden="true">A</b>{t('シンボル', 'Symbols', '심볼')}</button>
+</div>
+<nav id="stages" aria-label={t('問題を選ぶ', 'Choose a puzzle', '문제 선택')}></nav></div>
+</div>
+<div class="game-help">
+ <p id="gesture"></p>
+ <p id="lesson-progress"></p>
+</div>
+<section id="reward" hidden aria-labelledby="reward-title">
+ <div class="preview">
+  <div>
+   <h2 id="reward-title">{t('次は、アプリで4×4！', 'Try 4×4 in the app!', '다음은 앱에서 4×4!')}</h2>
+   <p>{t('ふたつのA、どうつなぐ？', 'Can you match both A’s?', '두 A를 어떻게 이을까?')}<br/>{t('広告なしで30,000問以上。', '30,000+ puzzles. No ads.', '광고 없이 퍼즐 3만 개 이상')}</p>
+  </div>
+  <AppScreen screen="symbol" alt={t('ふたつのAの上に青い線がある、アプリの4×4の盤面', 'A 4×4 puzzle in the app with a blue line above each A.', '두 A의 위쪽에 파란 선이 있는 앱의 4×4 퍼즐')} lang={lang} />
+ </div>
+ <StoreLinks lang={lang} placement="practice" />
+</section>
+</div>
+<aside id="analytics-choice" hidden>
+ <p>{t('Google アナリティクスの Cookie で、プレイ状況やストアリンクのクリックを計測してもいいですか？', 'May we use Google Analytics cookies to measure puzzle play and store link clicks to improve the game?', '게임 개선을 위해 Google 애널리틱스 쿠키로 플레이 기록과 스토어 링크 클릭을 분석해도 될까요?')}</p>
+ <div>
+  <button data-choice="no">{t('許可しない', 'Decline', '거부')}</button>
+  <button data-choice="yes">{t('許可する', 'Allow', '허용')}</button>
+ </div>
+</aside>
+<dialog aria-labelledby="rules">
+<form method="dialog"><h2 id="rules">{t('遊び方', 'Rules', '게임 방법')}</h2>
+<div id="sampleArea" hidden>
+<svg id="sample" viewBox="0 0 210 148" role="img" aria-label={t('完成例。3の上、左、下に3本、2つのAの上と右に線がある1つの輪。', 'One loop with lines above, below and to the left of the 3, and above and to the right of both A’s.', '완성된 고리. 3의 위, 왼쪽, 아래에 선이 있고, 두 A의 위와 오른쪽에도 선이 있어요.')}>
+ <path d="M15 14H195V134H15ZM15 74H195M75 14V134M135 14V134" stroke="#4d5280"/>
+ <g font-weight="bold" text-anchor="middle" font-size="23" fill="#ffe491"><text x="165" y="52">A</text><text x="45" y="112">A</text><text x="45" y="52" fill="#74f6d1">3</text></g>
+ <path class="loop" pathLength="100" d="M15 14H195V134H75V74H15Z" stroke="#74f6d1" stroke-width="5"/>
+ <path class="sampleA" d="M135 14H195V74M15 74H75V134" stroke="#ffe491" stroke-width="5"/>
+ <g fill="white"><circle r="3.9" cx="15" cy="14"/><circle r="3.9" cx="15" cy="74"/><circle r="3.9" cx="15" cy="134"/><circle r="3.9" cx="75" cy="14"/><circle r="3.9" cx="75" cy="74"/><circle r="3.9" cx="75" cy="134"/><circle r="3.9" cx="135" cy="14"/><circle r="3.9" cx="135" cy="74"/><circle r="3.9" cx="135" cy="134"/><circle r="3.9" cx="195" cy="14"/><circle r="3.9" cx="195" cy="74"/><circle r="3.9" cx="195" cy="134"/></g>
+</svg>
+<p id="sampleNote">{t('この例では、両方のAの上と右に線があるよ。', 'Here, both A’s have lines on top and on the right.', '두 A 모두 위쪽과 오른쪽에 선이 있어요.')}</p>
+<h3>{t('同じ文字は、線の位置も同じ', 'Same letter, same sides', '같은 글자에는 같은 위치에 선을 그어요')}</h3><p>{t('本数だけでなく、上下左右のどこに線があるかもそろえよう。', 'If a line runs along one side of an A, the other A needs a line on that same side.', '한쪽 A의 위에 선을 그었다면 다른 A의 위에도 선을 그어야 해요. 다른 방향도 마찬가지예요.')}</p></div>
+<h3>{t('数字は、まわりの線の数', 'Count the sides', '숫자는 주위에 그을 선의 개수예요')}</h3><p>{t('「3」なら4辺のうち3本。「0」のまわりには1本も引けないよ。', 'A 3 needs lines on three of its four sides. A 0 needs none.', '3이면 네 변 중 세 곳에 선을 그어요. 0이면 어느 쪽에도 선을 그을 수 없어요.')}</p>
+<h3>{t('ゴールは、ひとつの輪', 'Make one loop', '하나의 고리를 만들어요')}</h3><p>{t('点と点の間をタップして線を引こう。もう一度タップすると消せるよ。枝分かれや交差はできないよ。', 'Tap between dots to draw a line. Tap again to erase it. Join all the lines in one loop without branches or crossings.', '점과 점 사이를 누르면 선이 생기고, 다시 누르면 지워져요. 선이 갈라지거나 교차하지 않게 하나의 고리로 이어 보세요.')}</p>
+<p id="specific">{lang === 'ko' ? '초록색 선은 고정돼 있어요. 보라색 선은 눌러서 지울 수 있어요.' : copy.fixed}</p>
+<button class="primary">{t('盤面に戻る', 'Back to the puzzle', '퍼즐로 돌아가기')}</button>
+<button id="choose" type="button">{t('ほかの問題を選ぶ', 'Choose another puzzle', '다른 문제 고르기')}</button></form>
+</dialog>
+<noscript>{t('JavaScriptを有効にして遊んでね。', 'Enable JavaScript to play.', '게임을 하려면 자바스크립트를 켜 주세요.')}</noscript>
+</section>
+<script>
+ import '../scripts/practice.js';
+</script>

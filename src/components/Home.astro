@@ -3,21 +3,27 @@ import '../styles/global.css';
 import '../styles/adventure.css';
 import '../styles/home.css';
 import AdventureStory from './AdventureStory.astro';
-import FirstLoop from './FirstLoop.astro';
+import Practice from './Practice.astro';
 import AppScreen from './AppScreen.astro';
 import StoreLinks from './StoreLinks.astro';
 import LanguageSwitcher from './LanguageSwitcher.astro';
 import languageEntry from '../scripts/language-entry.js?raw';
-const { lang = 'ja', autoDetect = false } = Astro.props;
+import { appleStore, languages, translate, type Language } from '../data/languages';
+interface Props { lang: Language; autoDetect?: boolean }
+const { lang, autoDetect = false } = Astro.props;
+const t = translate(lang);
 const ja = lang === 'ja';
 const c = ja ? {
  title: 'Loop Logic — スマホで遊ぶ、スリザーリンク × アドベンチャー',
- description: '数字をつないで、ひとつの輪に。広告なしで楽しむスマホのロジックパズル。30,000問以上の通常モードと、強化を選んで挑むアドベンチャー。iOS・Androidで無料ダウンロード。',
+ description: '点をつないで、ひとつの輪に。広告なしで楽しむスマホのロジックパズル。30,000問以上の通常モードと、強化を選んで挑むアドベンチャー。iOS・Androidで無料ダウンロード。',
+} : lang === 'ko' ? {
+ title: 'Loop Logic — 슬리더링크 퍼즐과 어드벤처',
+ description: '점을 이어 하나의 고리를 만들어 보세요. 웹에서 바로 풀어 보고, 앱에서 광고 없이 3만 개 이상의 퍼즐과 어드벤처 모드를 즐겨 보세요. iOS와 Android에서 무료로 다운로드할 수 있습니다.',
 } : {
  title: 'Loop Logic — Slitherlink for iOS & Android',
- description: 'Turn numbers into one satisfying loop. An ad-free mobile logic puzzle with over 30,000 puzzles and an Adventure Mode where your upgrades shape each run. Free download for iOS and Android.',
+ description: 'Connect the dots to make one loop. An ad-free mobile logic puzzle with over 30,000 puzzles and an Adventure Mode where your upgrades shape each run. Free download for iOS and Android.',
 };
-const canonical = `https://looplogic.overpatch.dev${ja ? '/ja/' : '/en/'}`;
+const canonical = `https://looplogic.overpatch.dev/${lang}/`;
 const legal = ja ? '/ja/' : '/en/';
 const appSchema = {
  '@context': 'https://schema.org',
@@ -29,10 +35,10 @@ const appSchema = {
  image: 'https://looplogic.overpatch.dev/images/icon.png',
  operatingSystem: 'iOS, Android',
  applicationCategory: 'GameApplication',
- inLanguage: ['ja', 'en'],
+ inLanguage: languages.map(l => l.code),
  offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
  installUrl: [
-  `https://apps.apple.com/${ja ? 'jp' : 'us'}/app/loop-logic/id6758883537`,
+  appleStore(lang),
   'https://play.google.com/store/apps/details?id=ch.overpatch.looplogic',
  ],
 };
@@ -40,15 +46,15 @@ const appSchema = {
 <!doctype html>
 <html lang={lang}>
  <head>
-  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   {autoDetect && <script is:inline set:html={languageEntry} />}
   <title>{c.title}</title><meta name="description" content={c.description} /><meta name="theme-color" content="#080b18" />
   <link rel="icon" href="/images/icon.png" type="image/png" /><link rel="canonical" href={canonical} />
-  <link rel="alternate" hreflang="ja" href="https://looplogic.overpatch.dev/ja/" /><link rel="alternate" hreflang="en" href="https://looplogic.overpatch.dev/en/" /><link rel="alternate" hreflang="x-default" href="https://looplogic.overpatch.dev/" />
+  {languages.map(l => <link rel="alternate" hreflang={l.code} href={`https://looplogic.overpatch.dev/${l.code}/`} />)}
+  <link rel="alternate" hreflang="x-default" href="https://looplogic.overpatch.dev/" />
   <meta property="og:type" content="website" /><meta property="og:title" content={c.title} /><meta property="og:description" content={c.description} /><meta property="og:url" content={canonical} />
   <meta property="og:site_name" content="Loop Logic" />
-  <meta property="og:locale" content={ja ? 'ja_JP' : 'en_US'} />
-  <meta property="og:locale:alternate" content={ja ? 'en_US' : 'ja_JP'} />
+  {languages.map(l => <meta property={lang === l.code ? 'og:locale' : 'og:locale:alternate'} content={l.locale} />)}
   <meta property="og:image" content="https://looplogic.overpatch.dev/images/icon.png" />
   <meta property="og:image:alt" content="Loop Logic" />
   <meta name="twitter:card" content="summary" />
@@ -59,54 +65,33 @@ const appSchema = {
   <script type="application/ld+json" set:html={JSON.stringify(appSchema).replace(/</g, '\\u003c')} />
  </head>
  <body>
-  <a class="skip" href="#main">{ja ? '本文へスキップ' : 'Skip to content'}</a>
+  <a class="skip" href="#main">{t('本文へスキップ', 'Skip to content', '본문 바로가기')}</a>
   <header class="site-header"><div class="header wrap">
-   <a class="brand" href={ja ? '/ja/' : '/en/'} aria-label="Loop Logic"><img src="/images/icon.png" width="40" height="40" alt="" /><span>Loop Logic</span></a>
-   <nav aria-label={ja ? 'メインナビゲーション' : 'Main navigation'}><a href="#how">{ja ? '遊び方' : 'How to play'}</a><a href="#adventure">{ja ? 'アドベンチャー' : 'Adventure'}</a></nav>
-   <div class="header-actions"><LanguageSwitcher lang={lang} /><a class="small-cta" href="#download">{ja ? 'ダウンロード' : 'Download'}</a></div>
+   <a class="brand" href={`/${lang}/`} aria-label="Loop Logic"><img src="/images/practice-icon.png" width="40" height="40" alt="" /><span>Loop Logic</span></a>
+   <nav aria-label={t('メインナビゲーション', 'Main navigation', '주 메뉴')}><a href="#try-puzzle">{t('パズル', 'Play', '퍼즐')}</a><a href="#modes">{t('アプリ紹介', 'The app', '앱 소개')}</a><a href="#adventure">{t('アドベンチャー', 'Adventure', '어드벤처')}</a></nav>
+   <div class="header-actions"><LanguageSwitcher lang={lang} /><a class="small-cta" href="#download">{t('ダウンロード', 'Download', '다운로드')}</a></div>
   </div></header>
-  <main id="main" class="app-home">
-   <section class="app-hero wrap" aria-labelledby="hero-title">
-    <div class="app-hero-copy">
-     <p class="eyebrow">{ja ? 'iOS・Androidのパズルアプリ' : 'A PUZZLE APP FOR iOS & ANDROID'}</p>
-     <h1 id="hero-title">{ja ? '数字をつないで、' : 'Follow the numbers.'}<br/><span>{ja ? 'ひとつの輪に。' : 'Find your loop.'}</span></h1>
-     <p class="hero-description">{ja ? 'ひらめきが、線になる。' : 'A little logic. A moment of insight.'}<br/>{ja ? '広告なしで楽しむロジックパズル。' : 'An ad-free logic puzzle, right on your phone.'}</p>
-     <StoreLinks ja={ja} placement="hero" />
-     <a class="demo-link" href="#try-puzzle" data-start-demo>{ja ? '一問遊んでみる' : 'Try a puzzle'} <span aria-hidden="true">↓</span></a>
+  <main id="main" class="app-home game-home">
+   <Practice lang={lang} />
+   <section id="modes" class="wrap app-challenge" aria-labelledby="modes-title">
+    <div>
+     <p class="eyebrow">{t('Loop Logic アプリ版', 'Loop Logic app', 'Loop Logic 앱')}</p>
+     <h2 id="modes-title">{ja ? <>3×3の、<span>その先へ。</span></> : lang === 'ko' ? <>다음은 <span>4×4!</span></> : <>Beyond <span>3×3</span></>}</h2>
+     <p>{t('4×4でも、同じAには同じ位置に線を引こう。次の1本はどこに引く？', 'On a 4×4 grid, both A’s still need lines on the same sides. Where would you draw next?', '4×4에서도 두 A의 선 위치는 같아야 해요. 다음 선은 어디에 그을까요?')}</p>
+     <p class="facts">{t('広告なし・3万問以上', '30,000+ ad-free puzzles', '광고 없이 퍼즐 3만 개 이상')}</p>
+     <a class="text-link" href="#download">{t('アプリで遊ぶ', 'Play in the app', '앱에서 플레이')} <span aria-hidden="true">↓</span></a>
     </div>
-    <div class="hero-product">
-     <div class="hero-screens">
-      <figure class="hero-phone hero-phone-main"><AppScreen screen="standard" alt={ja ? 'Loop Logicの通常モード。線がつながったパズルのクリア画面' : 'Loop Logic Standard Mode: a completed puzzle'} ja={ja} eager={true}/><figcaption>{ja ? 'じっくり、ひとつずつ。' : 'One satisfying puzzle.'}</figcaption></figure>
-      <figure class="hero-phone hero-phone-side"><AppScreen screen="adventure" alt={ja ? 'Loop Logicのアドベンチャー。強化を重ねて挑むプレイ画面' : 'Loop Logic Adventure Mode: a puzzle with collected buffs'} ja={ja} eager={true}/><figcaption>{ja ? '強化を選んで、次へ。' : 'A new way to challenge yourself.'}</figcaption></figure>
-     </div>
-     <p class="screen-caption">{ja ? 'アプリのプレイ画面' : 'App gameplay'}</p>
-    </div>
+    <AppScreen screen="symbol" lang={lang} alt={t('アプリの4×4の問題。右上と左側のAの上に青い線が1本ずつある', 'A 4×4 puzzle in the app with a blue line above each A.', '두 A의 위쪽에 파란 선이 하나씩 그어진 앱의 4×4 퍼즐')}/>
    </section>
-   <ul class="app-proof wrap" aria-label={ja ? 'アプリの特徴' : 'App features'}>
-    <li><strong>{ja ? '広告なし' : 'No ads'}</strong><span>{ja ? '考えることに集中' : 'Stay in the flow'}</span></li>
-    <li><strong>30,000<span>+</span></strong><span>{ja ? 'たっぷり遊べるパズル' : 'Puzzles to explore'}</span></li>
-    <li><strong>{ja ? '2つのモード' : '2 ways to play'}</strong><span>{ja ? 'じっくりも、挑戦も' : 'Relax or take a challenge'}</span></li>
-   </ul>
-   <section id="how" class="demo-feature section wrap" aria-labelledby="how-title">
-    <div class="demo-feature-copy"><p class="eyebrow">{ja ? 'この場で、遊んでみよう' : 'TRY IT RIGHT HERE'}</p><h2 id="how-title">{ja ? 'ひとつつながると、' : 'One line connects.'}<br/>{ja ? '次が見えてくる。' : 'The next one clicks.'}</h2><p>{ja ? '数字の数だけ線を引いて、ひとつの輪に。まずは線がつながる様子を見て、自分でも一問。' : 'Draw as many lines as each number asks for, and make one loop. Watch it come together, then try a puzzle yourself.'}</p><p class="demo-note">{ja ? 'ダウンロードなしで遊べる、お試しパズルです。' : 'A small practice puzzle. No download needed.'}</p></div>
-    <FirstLoop ja={ja}/>
+   <AdventureStory lang={lang} />
+   <section id="download" class="download section wrap">
+    <img src="/images/icon.png" width="76" height="76" alt="" loading="lazy" />
+    <p class="eyebrow">LOOP LOGIC</p>
+    <h2>{t('アプリで遊ぶ', 'Get the app', '앱에서 플레이')}</h2>
+    <p>{t('iPhone・iPad・Androidで無料ダウンロード', 'Free to download on iPhone, iPad and Android.', 'iPhone, iPad, Android에서 무료로 다운로드하세요.')}</p>
+    <StoreLinks lang={lang} placement="footer" />
    </section>
-   <section id="modes" class="mode-overview section wrap" aria-labelledby="modes-title">
-    <div class="section-heading"><p class="eyebrow">{ja ? '気分で選べる、2つの遊び方' : 'TWO WAYS TO PLAY'}</p><h2 id="modes-title">{ja ? 'じっくりも、挑戦も。' : 'Find your pace. Or chase a new best.'}</h2></div>
-    <div class="mode-cards">
-     <article class="mode-card standard-card">
-      <div class="mode-copy"><p class="mode-label">{ja ? '通常モード' : 'STANDARD MODE'}</p><h3>{ja ? '気ままに、' : 'Your puzzle.'}<br/>{ja ? 'ひとつずつ。' : 'Your pace.'}</h3><p>{ja ? 'サイズと難易度を選んで、パズルに没頭。小さな一問から、難問まで。' : 'From compact grids to bigger challenges. Choose your size and difficulty, then settle into a puzzle.'}</p><ul class="mode-tags"><li>{ja ? '30,000問以上' : '30,000+ puzzles'}</li><li>{ja ? '3段階の難易度' : '3 difficulty levels'}</li></ul></div>
-      <AppScreen screen="standard" alt={ja ? '通常モードのパズル画面' : 'A Standard Mode puzzle'} ja={ja}/>
-     </article>
-     <article class="mode-card adventure-card">
-      <div class="mode-copy"><p class="mode-label">{ja ? 'アドベンチャー' : 'ADVENTURE MODE'}</p><h3>{ja ? '強化して、' : 'Your choices.'}<br/>{ja ? '挑もう。' : 'Your next best run.'}</h3><p>{ja ? '強化を組み合わせ、全4ステージへ。自分だけの攻略で、ベストタイムを。' : 'Pick upgrades to help you through four stages. Try a new combination and chase your best time.'}</p><a class="text-link" href="#adventure">{ja ? '強化を選ぶ楽しさを見る' : 'Explore Adventure'} <span aria-hidden="true">↗</span></a></div>
-      <AppScreen screen="adventure" alt={ja ? 'アドベンチャーのパズルと獲得した強化' : 'An Adventure puzzle with collected upgrades'} ja={ja}/>
-     </article>
-    </div>
-   </section>
-   <AdventureStory ja={ja} />
-   <section id="download" class="download section wrap"><img src="/images/icon.png" width="76" height="76" alt="" loading="lazy" /><p class="eyebrow">LOOP LOGIC</p><h2>{ja ? '次のひらめきを、' : 'Find your next spark.'}<br/>{ja ? 'Loop Logicで。' : 'With Loop Logic.'}</h2><p>{ja ? '一問から、無料で始めよう。' : 'Start with one puzzle. Download for free.'}</p><StoreLinks ja={ja} placement="footer" /></section>
   </main>
-  <footer class="footer wrap"><div><a class="brand" href={ja?'/ja/':'/en/'}>Loop Logic</a><p>© {new Date().getFullYear()} overpatch</p></div><div class="footer-links"><a href={`${legal}privacy/`}>{ja ? 'プライバシーポリシー' : 'Privacy policy'}</a><a href={`${legal}terms/`}>{ja ? '利用規約' : 'Terms of use'}</a></div></footer>
+  <footer class="footer wrap"><div><a class="brand" href={`/${lang}/`}>Loop Logic</a><p>© {new Date().getFullYear()} overpatch</p></div><div class="footer-links"><button id="analytics-settings" hidden>{t('アクセス解析の設定', 'Analytics settings', '분석 설정')}</button><a href={`${legal}privacy/`}>{t('プライバシーポリシー', 'Privacy policy', '개인정보 처리방침 (영문)')}</a><a href={`${legal}terms/`}>{t('利用規約', 'Terms of use', '이용약관 (영문)')}</a></div></footer>
  </body>
 </html>

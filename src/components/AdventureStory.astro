@@ -1,8 +1,15 @@
 ---
 import AdventureMedia from './AdventureMedia.astro';
 import AppScreen from './AppScreen.astro';
-const { ja } = Astro.props;
-const decisions = ja ? [
+import { type Language, translate } from '../data/languages';
+interface Props { lang: Language }
+const { lang } = Astro.props;
+const t = translate(lang);
+const decisions = lang === 'ko' ? [
+ ['01 / BUILD', '다음 스테이지에도 이어지는 버프', '한번 고른 버프는 다음 스테이지에도 적용돼요. 정답선 스타트를 골랐다면 상위 버전이 후보로 나올 수 있어요. 새 효과를 더할까요, 기존 효과를 강화할까요?'],
+ ['02 / REROLL', '지금 고를까요, 다시 뽑을까요?', '원하는 버프가 없다면 리롤로 세 가지 후보를 다시 뽑을 수 있어요. 횟수가 한정돼 있으니 언제 쓸지 잘 생각해 보세요.'],
+ ['03 / TRADE-OFF', '버프를 모두 포기한다면?', '버프 리롤 증가를 가지고 있으면 스테이지 2와 3에서 스테이지 스킵이 나올 수 있어요. 한 스테이지를 건너뛰는 대신 지금까지 모은 버프를 모두 잃어요.'],
+] : lang === 'ja' ? [
  ['01 / BUILD', '今の助けを、次の強さへ。', '獲得したバフは次のステージへ持ち越し。正解線スタートを取ると、その上位版が候補に加わります。別の効果を足すか、今の強みを伸ばすか。'],
  ['02 / REROLL', 'この3択で決める？ 引き直す？', '欲しいバフが出るとは限りません。回数制限のあるリロールで候補を引き直すか、今ある選択肢で攻略を組み立てるかも腕の見せどころ。'],
  ['03 / TRADE-OFF', '育てたバフを、手放す選択も。', '「バフリロール増加」を持っていると、ステージ2・3では「ステージスキップ」が出る可能性も。ステージを飛ばす代わりに、それまでのバフをすべて失います。'],
@@ -15,12 +22,14 @@ const decisions = ja ? [
 <section id="adventure" class="app-adventure section" aria-labelledby="adventure-title">
  <div class="wrap">
   <div class="adventure-feature">
-   <div class="adventure-feature-copy"><p class="eyebrow">{ja ? 'パズルに、選ぶ楽しさを' : 'A LITTLE STRATEGY. A NEW CHALLENGE.'}</p><h2 id="adventure-title">{ja ? 'どの強化で、' : 'Which upgrade'}<br/><span>{ja ? '次に挑む？' : 'will you choose?'}</span></h2><p>{ja ? 'ヒントを増やす？ ミスを防ぐ？ 3つの候補から、パズルを助ける「バフ」をひとつ選択。選んだ効果を重ねながら、全4ステージを解き進めます。' : 'More hints? Protection from mistakes? Choose one of three buffs to help with your puzzle, then combine their effects across four stages.'}</p>
-    <ol class="adventure-flow"><li><span>01</span>{ja ? '強化を選ぶ' : 'Pick an upgrade'}</li><li><span>02</span>{ja ? 'パズルを解く' : 'Solve the puzzle'}</li><li><span>03</span>{ja ? '次のステージへ' : 'Take it to the next stage'}</li></ol>
-    <p class="challenge-note">{ja ? 'デイリーチャレンジでは、合計タイムで月間ランキングに挑戦。' : 'Take on the daily challenge and compete for the best total time on the monthly leaderboard.'}</p>
+   <div class="adventure-feature-copy"><p class="eyebrow">{t('アドベンチャー', 'Adventure Mode', '어드벤처')}</p><h2 id="adventure-title">{t('強化を選んで、', 'Pick a boost.', '버프를 골라')}<br/><span>{t('全4ステージへ。', 'Beat all 4 stages.', '4단계에 도전!')}</span></h2><p>{t('ヒントを増やす？ 正しい線を引いた状態で始める？ 3つの候補から強化を選んで、自己ベストをめざそう。', 'Extra hints or a few lines already drawn? Pick one of three upgrades at each stage and try to beat your best time.', '힌트를 더 받을까요? 정답선이 그어진 채로 시작할까요? 매 스테이지마다 세 가지 버프 중 하나를 골라 기록을 단축해 보세요.')}</p>
+    <p class="challenge-note">{t('デイリーチャレンジでは、合計タイムで月間ランキングに挑戦。', 'Your total time in the daily challenge counts toward the monthly leaderboard.', '데일리 챌린지에서는 네 스테이지의 합산 기록으로 월간 랭킹에 도전해요.')}</p>
    </div>
-   <figure class="buff-screen"><AppScreen screen="buffs" alt={ja ? '3つの強化から選ぶ、アプリのバフ選択画面' : 'The app’s buff selection screen with three upgrades'} ja={ja}/><figcaption>{ja ? 'アプリの強化選択画面' : 'Buff selection'}</figcaption></figure>
+   <figure class="buff-screen">
+    {lang === 'ko' ? <AppScreen screen="buffs" alt="어드벤처에서 세 가지 버프 중 하나를 고르는 화면" lang={lang}/> :
+     <AppScreen screen="adventure" alt={lang === 'ja' ? 'アドベンチャーのステージ4で解く赤い輪のパズル' : 'A red loop on the fourth stage of Adventure Mode'} lang={lang}/>}
+   </figure>
   </div>
-  <details class="adventure-details"><summary>{ja ? 'バフの組み合わせと挑戦ルールを詳しく見る' : 'Explore buff combinations and challenge rules'}<span aria-hidden="true">＋</span></summary><div class="adventure-details-content"><AdventureMedia ja={ja}/><div class="adventure-decisions">{decisions.map(([label,title,description])=><article><h4>{title}</h4><p>{description}</p></article>)}</div><p class="detail-availability">{ja ? '後半ほど高いティアのバフが出やすくなります。デイリーは通常1日1回。追加挑戦は100 SP。Legendプランでは1日5回に加え、ランキング対象外のトレーニングも利用できます。' : 'Higher-tier buffs become more likely in later stages. One daily attempt as standard; additional attempts cost 100 SP. The Legend plan includes five daily attempts and unranked training.'}</p></div></details>
+  <details class="adventure-details"><summary>{t('強化の選び方と挑戦ルール', 'Explore buff combinations and challenge rules', '버프 선택과 도전 규칙')}<span aria-hidden="true">＋</span></summary><div class="adventure-details-content">{lang !== 'ko' && <figure class="buff-screen"><AppScreen screen="buffs" alt={lang === 'ja' ? 'アプリで強化を選ぶ画面' : 'Three upgrades to choose from in the app'} lang={lang}/></figure>}<AdventureMedia lang={lang}/><div class="adventure-decisions">{decisions.map(([label,title,description])=><article><h4>{title}</h4><p>{description}</p></article>)}</div><p class="detail-availability">{t('後半ほど高いティアのバフが出やすくなります。デイリーは通常1日1回。追加挑戦は100 SP。Legendプランでは1日5回に加え、ランキング対象外のトレーニングも利用できます。', 'Higher-tier buffs become more likely in later stages. One daily attempt as standard; additional attempts cost 100 SP. The Legend plan includes five daily attempts and unranked training.', '후반으로 갈수록 높은 티어의 버프가 나오기 쉬워요. 데일리 챌린지는 기본 하루 한 번이며, 100 SP로 다시 도전할 수 있어요. Legend 플랜에서는 하루 다섯 번 도전할 수 있고, 랭킹에 반영되지 않는 연습 모드도 이용할 수 있어요.')}</p></div></details>
  </div>
 </section>

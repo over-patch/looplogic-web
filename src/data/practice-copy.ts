@@ -1,0 +1,136 @@
+import { translate, type Language } from './languages.ts';
+import type { Board } from './practice.ts';
+
+const englishTitles: Record<string, string> = {
+  count: 'Make one loop', pair: 'Two A’s', rescue: 'Fix the robot’s loop',
+  zero: 'A 3 next to a 0', corner: 'A 3 in the corner', loop: 'Close the loop yet?',
+  mismatch: 'Spot the difference', copy: 'Copy three sides', diagonal: 'Across the diagonal',
+};
+
+const englishIntros: Record<string, string> = {
+  corner: 'At the top left, the loop must turn or skip the corner.',
+  zero: 'No lines can touch the middle 0.',
+  loop: 'Close it here and you’ll miss the 3 at the bottom.',
+};
+
+const koreanTitles: Record<string, string> = {
+  count: '숫자와 고리', pair: '두 개의 A', rescue: '로봇의 고리 고치기',
+  zero: '0 옆의 3', corner: '모서리의 3', loop: '벌써 닫아도 될까?',
+  mismatch: '다른 곳 찾기', copy: '세 변 따라 그리기', diagonal: '대각선 맞추기',
+};
+
+const koreanIntros: Record<string, string> = {
+  corner: '왼쪽 위 모서리를 지나려면 꼭 꺾어야 해.',
+  zero: '가운데 0 주위는 비워 둬.',
+  loop: '지금 닫으면 아래쪽 3까지 갈 수 없어.',
+};
+
+export function practiceCopy(lang: Language) {
+  const t = translate(lang);
+  const title = (p: Board) => t(p.title, englishTitles[p.id], koreanTitles[p.id]);
+  return {
+    title,
+    classicIntro: (p: Board & { ja: string[] }) => t(p.ja[2], englishIntros[p.id], koreanIntros[p.id]),
+    stage: (n: number, p: Board, won: boolean) =>
+      t(`第${n}問 ${p.title}${won ? ' クリア済み' : ''}`,
+        `Puzzle ${n}, ${title(p)}${won ? ', solved' : ''}`,
+        `${n}번 문제, ${title(p)}${won ? ', 완료' : ''}`),
+    edge: (r: number, c: number, h: boolean, fixed: boolean) =>
+      t(`${r}行${c}列の点から${h ? '右' : '下'}${fixed ? '、固定線' : ''}`,
+        `Row ${r}, column ${c}, ${h ? 'right' : 'down'}${fixed ? ', fixed' : ''}`,
+        `${r}행 ${c}열 점에서 ${h ? '오른쪽' : '아래쪽'}${fixed ? ', 고정선' : ''}`),
+    symbolCell: (r: number, c: number) =>
+      t(`${r}行${c}列、同形のA`, `Row ${r}, column ${c}, matching A`, `${r}행 ${c}열, 같은 모양 A`),
+    numberCell: (r: number, c: number, n: number, have: number) =>
+      t(`${r}行${c}列、${n}本のうち現在${have}本`, `Row ${r}, column ${c}, ${have} of ${n} sides drawn`,
+        `${r}행 ${c}열, 필요한 선 ${n}개, 현재 ${have}개`),
+    lesson: (i: number, n: number) => t(`練習 ${i} / ${n}`, `Lesson ${i} of ${n}`, `연습 ${i} / ${n}`),
+    lines: (have: number, n: number) => `${have} / ${n}${t(' 本', '', '개')}`,
+    moves: (n: number) => t(`あと${n}手`, `${n} ${n === 1 ? 'move' : 'moves'} left`, `${n}수 남음`),
+    needThree: (n: number) => t(`あと${n}本で「3」！`, `${n} more for the 3!`, `3에 ${n}개만 더!`),
+
+    gesture: t('点と点の間をタップ。もう一度で消せるよ。', 'Tap between dots. Tap again to erase.', '점 사이를 눌러 봐. 다시 누르면 지워져.'),
+    fixed: t('緑の線は固定。紫の線はタップで消せるよ。', 'Green lines stay. Tap purple ones to erase.', '초록색 선은 고정이야. 보라색 선은 눌러서 지워 봐.'),
+    thanks: t('助かった、ありがとう！', 'You saved me!', '고마워, 살았다!'),
+    rescued: t('3問クリア！ 数字もAもぴったりだね。', 'All three solved! The A’s match and the counts fit.', '세 문제 다 풀었어! 숫자도 A도 딱 맞아.'),
+    allMatch: t('数字もAもぴったりだね！', 'Both A’s match and every number works!', '숫자도 A도 딱 맞아!'),
+    pairWin: t('Aもぴったり！', 'The A’s match!', '두 A가 똑같아!'),
+    myTurn: t('次はぼくの番。ひとりでやってみるね。', 'My turn! I’ll try the next one on my own.', '이번엔 내 차례야. 혼자 해 볼게!'),
+    loopWin: t('輪ができた！', 'One perfect loop!', '고리 완성!'),
+    nextLetters: t('次は同じ文字が出てくるよ。ぼくとやってみよう！', 'Now let’s try a puzzle with two matching letters.', '이번엔 같은 글자가 두 개 나와. 같이 해 볼까?'),
+    matched: t('数字もAもぴったり！', 'The numbers and the A’s all match!', '숫자도 A도 딱 맞아!'),
+    counted: t('数字も全部合ってるよ！', 'Every number checks out!', '숫자가 전부 맞아!'),
+    loop: t('輪は1つ', 'One loop', '고리 하나'),
+    numbers: t('数字', 'Numbers', '숫자'),
+    letters: t('Aの線', 'A’s', 'A 모양'),
+    met: t(' 達成', ' complete', ' 완료'),
+    fix: t(' 要修正', ' needs a fix', ' 수정 필요'),
+    incomplete: t(' 未完成', ' incomplete', ' 미완성'),
+    clear: t('クリア', 'Solved!', '성공!'),
+    review: t('見直そう', 'Check', '다시 확인'),
+    zero: t('「0」の周りは0本！', 'No lines around 0!', '0 주위는 비워 둬!'),
+    clearZero: t('「3」と「0」の間の線を消そう。', 'Erase the line between the 3 and the 0.', '3과 0 사이의 선을 지워 봐.'),
+    branch: t('ここで分かれてる！', 'A fork in the loop!', '선이 갈라졌어!'),
+    clearBranch: t('1つの点に線は2本まで。赤い線をタップして消そう。', 'Only two lines per dot. Tap a red line to erase it.', '한 점에 선은 두 개까지야. 빨간 선을 눌러서 지워 봐.'),
+    one: t('「1」はもう足りてるよ', 'That 1 is all set!', '1은 이미 채웠어!'),
+    clearOne: t('緑の線が1本あるから、ここの赤い線は消そう。', 'The green line counts. Erase the red one.', '초록색 선이 하나 있으니 빨간 선을 지워 봐.'),
+    tooMany: t('線が多いみたい', 'Too many lines!', '선이 너무 많아!'),
+    clearExtra: t('赤い数字の周りを1本減らそう。', 'Erase one line beside the red number.', '빨간 숫자 주위에서 선 하나를 지워 봐.'),
+    corner: t('角で行き止まり！', 'A dead end!', '막다른 길이야!'),
+    fixCorner: t('この角を通るなら、線は2本。曲がれるように直してね。', 'A loop needs two lines to turn a corner.', '모서리에서 꺾으려면 선이 두 개 필요해.'),
+    closed: t('輪はできたけど…', 'It’s a loop, but…', '고리는 됐는데…'),
+    recount: t('数字の周りの線を数えてみよう。', 'Count the lines around each number.', '숫자 주위에 선이 몇 개 있는지 세어 봐.'),
+    outside: t('輪の外にも線が…', 'A line got left out!', '남는 선이 있어!'),
+    joinAll: t('全部の線を1つの輪につなごう。', 'All the lines must join up in one loop.', '모든 선을 하나의 고리로 이어 보자.'),
+    sameMistake: t('ぼくもそこ、消した！', 'I tried that too!', '나도 거길 지웠어!'),
+    bottomThree: t('でも下の「3」が足りなくなるんだ。', 'Now the bottom 3 needs another line.', '그러면 아래쪽 3에 선이 하나 모자라.'),
+    topThree: t('あっ、上の「3」が…', 'Oops, the top 3!', '앗, 위쪽 3은?'),
+    restoreThree: t('ここを消すと3本にならないね。', 'It needs that line to make three.', '여길 지우면 선이 세 개가 안 돼.'),
+    oops: t('できた！…あれ？', 'I did it! Wait…', '다 됐다! …어라?'),
+    whichA: t('どっちのAを直そう？', 'Which A do we fix?', '어느 A를 고칠까?'),
+    helpMe: t('数字は合ってるのに、Aの線が違う。ぼくの輪、直して！', 'The numbers fit, but the A’s don’t! Can you fix my loop?', '숫자는 맞는데 두 A가 달라. 내 고리 좀 고쳐 줄래?'),
+    sameSides: t('左右のA、線の位置をそろえてくれる？', 'Can you put lines on the same sides of both A’s?', '두 A에 선이 있는 위치를 똑같이 맞춰 줄래?'),
+    sameShape: t('あれ、同じ形？', 'Do they match?', '모양이 같은가?'),
+    spot: t('右のAと左のA、どこが違う？', 'Which side looks different on the two A’s?', '오른쪽 A와 왼쪽 A는 어디가 다를까?'),
+    ends: t('線の端を見てみて', 'Check the ends', '선 끝을 봐!'),
+    redraw: t('このままでは輪が閉じないよ。紫の線を引き直そう。', 'These ends won’t meet. Try moving a purple line.', '이대로는 고리가 안 돼. 보라색 선을 다시 그어 봐.'),
+    tap: t('光るところをタップ！', 'Tap the glow!', '빛나는 곳을 눌러 봐!'),
+    start: t('「2」のまわりに線を2本。ぼくと輪をひとつ作ろう！', 'The 2 needs two lines. Let’s make one loop!', '2 주위에 선을 두 개 그어 봐. 나랑 고리 하나를 만들자!'),
+    oneMore: t('あと1本で「2」！', 'One more for the 2!', '2에 하나만 더!'),
+    two: t('「2」の周りに2本', 'Two lines for the 2', '2 주위에 선 두 개'),
+    lowerLeft: t('上の「1」は緑でぴったり。左下の角を通ろう。', 'The 1 is all set. Turn the bottom left corner.', '위쪽 1은 이미 맞아. 왼쪽 아래 모서리로 가 보자.'),
+    twoDone: t('やった、2本だ！', 'That’s two!', '딱 두 개야!'),
+    nextThree: t('次は右上の「3」の周りに3本。', 'Now draw three lines around the 3 at the top right.', '이제 오른쪽 위 3 주위에 선을 세 개 그어 봐.'),
+    checkThree: t('右上のマスの周りを見てね。', 'Look at the sides of the top right square.', '오른쪽 위 칸을 잘 봐.'),
+    numbersDone: t('数字がそろった！', 'The counts match!', '숫자가 다 맞아!'),
+    closeLoop: t('線の端どうしをつないで、輪をひとつにしよう。', 'Join the loose ends to make one loop.', '선의 양 끝을 이어서 고리 하나를 만들자.'),
+    pair: t('同じ文字は線の位置も同じ。右上のAを左でまねてね。', 'Same letter, same sides. Copy the top right A onto the left A.', '같은 글자는 선의 위치도 같아. 오른쪽 위 A를 따라 해 봐.'),
+    copyA: t('右上のAにも同じ向きで3本。', 'Use the same three sides on the top right A.', '오른쪽 위 A에도 똑같은 위치에 선 세 개를 그어 봐.'),
+    diagonal: t('左上のAを右下でまねしてね。', 'Copy the top left A onto the bottom right A.', '왼쪽 위 A를 보고 오른쪽 아래 A에 똑같이 그어 봐.'),
+    mismatch: t('左のAと同じ位置に線を引こう。', 'Match the sides of the A on the left.', '왼쪽 A와 같은 위치에 선을 그어 봐.'),
+    twoAs: t('Aがふたつ…？', 'Two A’s?', 'A가 두 개네?'),
+    compare: t('2つのAを見比べて', 'Compare the A’s', '두 A를 비교해 봐'),
+    pairDone: t('Aがそろった！', 'The A’s match!', '두 A가 똑같아!'),
+    joinEnds: t('線の端どうしをつなごう。', 'Join up the loose ends.', '선의 양 끝을 이어 봐.'),
+    checkCounts: t('数字の周りの本数も確認しよう。', 'Now count the lines around each number.', '숫자 주위의 선도 세어 봐.'),
+    goal: t('ひとつの輪を作ろう', 'Make one loop', '고리를 하나 만들자'),
+    rule: t('数字の周りに、その数だけ線を引こう。', 'Each number tells you how many sides need a line.', '숫자 주위에 그 수만큼 선을 그어 봐.'),
+    reroute: t('ここを空けて、線をつなぎ直そう。', 'Leave this side open and try another way.', '여기는 비우고 다른 쪽으로 이어 봐.'),
+    connect: t('線の端をつないでみよう。', 'Try joining the loose ends.', '선의 양 끝을 이어 볼까?'),
+    matchA: t('もう一方のAと同じ位置にしよう。', 'Match the same side of the other A.', '다른 A와 같은 위치에 선이 있어야 해.'),
+    hintTwo: t('左の「1」はもう満たしたね。下と左を通ろう。', 'The 1 is all set. Use the bottom and left sides of the 2.', '왼쪽 1은 이미 맞아. 2의 아래와 왼쪽을 지나가 봐.'),
+    hintThree: t('角を通らないと3本引けないよ。', 'The 3 needs both sides of the corner.', '모서리를 지나야 선을 세 개 그을 수 있어.'),
+    hintRescue: t('左のAの下を通るために「2」の角を空けよう。', 'Free up the corner by the 2 to go under the left A.', '왼쪽 A 아래를 지나려면 2 쪽 모서리를 비워 둬.'),
+    hintZero: t('「0」の周りは空けてね。', 'Leave every side of the 0 empty.', '0 주위는 비워 둬.'),
+    erase: t('黄色の線を消そう', 'Erase the yellow line', '노란 선을 지워 봐'),
+    add: t('黄色のところに1本', 'Trace the yellow line', '노란 곳에 선 하나!'),
+    nextPair: t('次はシンボル', 'Try symbols', '심볼 풀어 보기'),
+    nextRescue: t('ロボットを助ける', 'Help the robot', '로봇 도와주기'),
+    next: t('次の問題', 'Next puzzle', '다음 문제'),
+    more: t('Webでもっと遊ぶ', 'Keep playing here', '웹에서 더 풀기'),
+    trySymbols: t('シンボルに挑戦', 'Try symbols', '심볼에 도전'),
+    tryClassic: t('通常に挑戦', 'Try classic', '일반에 도전'),
+    backToLearn: t('練習の続きへ', 'Finish lessons', '연습 이어 하기'),
+    again: t('もう一周', 'Play again', '한 번 더'),
+  };
+}
