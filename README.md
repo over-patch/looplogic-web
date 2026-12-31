@@ -95,11 +95,10 @@ Desktop download sections (900px and wider) include separate App Store and Googl
 
 The shared `LanguageSwitcher.astro` shows a globe and localized Language label (icon-only on small screens). Its expandable list uses each language’s native name and marks the current language. Add menu options in its `languages` array alongside the corresponding localized routes and entry-point detection support. It preserves the current legal page, query, anchor, and remembered manual choice. Native details and links remain usable without JavaScript.
 
-## Technical SEO (2026-09-13)
+## Search and indexing
 
-- The visible home-page text, CSS, gameplay and language redirects are preserved.
-- Original screenshot PNGs now live in `src/assets/screenshots/{ja,en}/`. Astro generates WebP variants at 240, 480, 720 and 960px widths (quality 90), with responsive selection and unchanged aspect ratios. Only the main hero screenshot has high fetch priority; both hero screenshots remain eager. Replace the original assets to regenerate all sizes on build.
-- Home pages include localized Open Graph and X metadata using the existing app icon, plus MobileApplication JSON-LD grounded in the visible app information. No ratings or reviews are invented; Google software-app rich-result eligibility is not claimed without a qualifying review/rating.
-- The sitemap lists the six canonical locale pages. The neutral `/` entry still selects a language and declares `/en/` canonical; it remains the hreflang x-default destination but is excluded from the sitemap.
-- Production URLs remain `https://looplogic.overpatch.dev`. The Sites review deployment is owner-private, so publishing it does not enable Google indexing. Activate the public domain and verify HTTPS, 200 responses, robots headers, canonical/hreflang and sitemap before submitting to Search Console. Confirm nonexistent URLs return 404.
-- Search Console ownership verification and analytics are not configured by this change. Once the public site is active, submit `/sitemap.xml` and inspect `/ja/` and `/en/`. For analytics, select a collector and account first; existing store-link attributes identify store and placement. Store clicks are not installations.
+- Replace originals under `src/assets/screenshots/{ja,en,ko}/` to regenerate the responsive WebP variants (240, 480, 720 and 960px, quality 90) at build time.
+- `Home.astro` supplies localized page titles, descriptions and social previews. The MobileApplication schema describes the app separately from the nine browser puzzles. The static rules, worked example and FAQ in `SlitherlinkGuide.astro` follow the download area and require no client script.
+- Astro builds `/sitemap.xml` from the language list and existing localized legal routes. Update the relevant content dates in `src/pages/sitemap.xml.ts` after substantive edits. Keep dates unchanged for routine rebuilds. When adding a new page type, include its canonical URLs and update the sitemap checks.
+- The language selector at `/` is the hreflang x-default and declares `/en/` canonical. Omit this duplicate, legal aliases, redirects and legacy noindex puzzle links from the sitemap. Keep the sitemap URL stable for robots.txt and Search Console.
+- Run `pnpm build` followed by `node tests/seo.test.mjs` to check the generated HTML and sitemap. After deployment, inspect the localized home URLs in the overpatch.dev Search Console domain property.
