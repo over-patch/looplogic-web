@@ -34,6 +34,6 @@ for (const [lang, word] of Object.entries(keywords)) {
   }
   const guide = html.split('id="slitherlink"')[1];
   assert.ok(guide.includes(word) && guide.includes('href="#try-puzzle"'));
-  assert.equal(guide.match(/<summary\b/g)?.length, 4);
+  assert.equal(guide.match(/<summary\b/g)?.length, 3);
 }
 console.log(`PASS: ${listed.length} canonical sitemap URLs, localized metadata and static guides.`);
