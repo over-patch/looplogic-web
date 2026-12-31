@@ -4,6 +4,7 @@ import '../styles/adventure.css';
 import '../styles/home.css';
 import AdventureStory from './AdventureStory.astro';
 import Practice from './Practice.astro';
+import SlitherlinkGuide from './SlitherlinkGuide.astro';
 import AppScreen from './AppScreen.astro';
 import StoreLinks from './StoreLinks.astro';
 import LanguageSwitcher from './LanguageSwitcher.astro';
@@ -14,14 +15,17 @@ const { lang, autoDetect = false } = Astro.props;
 const t = translate(lang);
 const ja = lang === 'ja';
 const c = ja ? {
- title: 'Loop Logic — スマホで遊ぶ、スリザーリンク × アドベンチャー',
- description: '点をつないで、ひとつの輪に。広告なしで楽しむスマホのロジックパズル。30,000問以上の通常モードと、強化を選んで挑むアドベンチャー。iOS・Androidで無料ダウンロード。',
+ title: 'スリザーリンクを無料で遊ぶ｜Loop Logic（ループロジック）',
+ description: 'スリザーリンクをブラウザで無料プレイ。インストール不要で、ヒント付きの練習問題から同じ文字を使うシンボル問題まで全9問に挑戦できます。アプリ版は広告なしで3万問以上。',
+ app: '広告なしで楽しめるiOS・Android向けのスリザーリンク。3万問以上のパズルと、強化を選んで挑むアドベンチャーモードを収録。',
 } : lang === 'ko' ? {
- title: 'Loop Logic — 슬리더링크 퍼즐과 어드벤처',
- description: '점을 이어 하나의 고리를 만들어 보세요. 웹에서 바로 풀어 보고, 앱에서 광고 없이 3만 개 이상의 퍼즐과 어드벤처 모드를 즐겨 보세요. iOS와 Android에서 무료로 다운로드할 수 있습니다.',
+ title: '온라인 슬리더링크 무료로 즐기기 | Loop Logic',
+ description: '앱 설치 없이 브라우저에서 슬리더링크 9문제를 무료로 풀어 보세요. 힌트가 있는 연습 문제부터 심볼 퍼즐까지 즐길 수 있어요. 앱에서는 광고 없이 3만 개 이상의 퍼즐에 도전하세요.',
+ app: 'iOS와 Android에서 광고 없이 슬리더링크 퍼즐 3만 개 이상과 어드벤처 모드를 즐겨 보세요.',
 } : {
- title: 'Loop Logic — Slitherlink for iOS & Android',
- description: 'Connect the dots to make one loop. An ad-free mobile logic puzzle with over 30,000 puzzles and an Adventure Mode where your upgrades shape each run. Free download for iOS and Android.',
+ title: 'Play Slitherlink Online for Free | Loop Logic',
+ description: 'Play nine free Slitherlink puzzles in your browser with step-by-step hints. No download needed. Find over 30,000 ad-free puzzles in the iOS and Android app.',
+ app: 'Play over 30,000 ad-free Slitherlink puzzles on iOS and Android. Choose upgrades to shape each run in Adventure Mode.',
 };
 const canonical = `https://looplogic.overpatch.dev/${lang}/`;
 const legal = ja ? '/ja/' : '/en/';
@@ -31,7 +35,7 @@ const appSchema = {
  '@id': 'https://looplogic.overpatch.dev/#app',
  name: 'Loop Logic',
  url: canonical,
- description: c.description,
+ description: c.app,
  image: 'https://looplogic.overpatch.dev/images/icon.png',
  operatingSystem: 'iOS, Android',
  applicationCategory: 'GameApplication',
@@ -71,26 +75,29 @@ const appSchema = {
    <nav aria-label={t('メインナビゲーション', 'Main navigation', '주 메뉴')}><a href="#try-puzzle">{t('パズル', 'Play', '퍼즐')}</a><a href="#modes">{t('アプリ紹介', 'The app', '앱 소개')}</a><a href="#adventure">{t('アドベンチャー', 'Adventure', '어드벤처')}</a></nav>
    <div class="header-actions"><LanguageSwitcher lang={lang} /><a class="small-cta" href="#download">{t('ダウンロード', 'Download', '다운로드')}</a></div>
   </div></header>
-  <main id="main" class="app-home game-home">
-   <Practice lang={lang} />
-   <section id="modes" class="wrap app-challenge" aria-labelledby="modes-title">
-    <div>
-     <p class="eyebrow">{t('Loop Logic アプリ版', 'Loop Logic app', 'Loop Logic 앱')}</p>
-     <h2 id="modes-title">{ja ? <>3×3の、<span>その先へ。</span></> : lang === 'ko' ? <>다음은 <span>4×4!</span></> : <>Beyond <span>3×3</span></>}</h2>
-     <p>{t('4×4でも、同じAには同じ位置に線を引こう。次の1本はどこに引く？', 'On a 4×4 grid, both A’s still need lines on the same sides. Where would you draw next?', '4×4에서도 두 A의 선 위치는 같아야 해요. 다음 선은 어디에 그을까요?')}</p>
-     <p class="facts">{t('広告なし・3万問以上', '30,000+ ad-free puzzles', '광고 없이 퍼즐 3만 개 이상')}</p>
-     <a class="text-link" href="#download">{t('アプリで遊ぶ', 'Play in the app', '앱에서 플레이')} <span aria-hidden="true">↓</span></a>
-    </div>
-    <AppScreen screen="symbol" lang={lang} alt={t('アプリの4×4の問題。右上と左側のAの上に青い線が1本ずつある', 'A 4×4 puzzle in the app with a blue line above each A.', '두 A의 위쪽에 파란 선이 하나씩 그어진 앱의 4×4 퍼즐')}/>
-   </section>
-   <AdventureStory lang={lang} />
-   <section id="download" class="download section wrap">
-    <img src="/images/icon.png" width="76" height="76" alt="" loading="lazy" />
-    <p class="eyebrow">LOOP LOGIC</p>
-    <h2>{t('アプリで遊ぶ', 'Get the app', '앱에서 플레이')}</h2>
-    <p>{t('iPhone・iPad・Androidで無料ダウンロード', 'Free to download on iPhone, iPad and Android.', 'iPhone, iPad, Android에서 무료로 다운로드하세요.')}</p>
-    <StoreLinks lang={lang} placement="footer" />
-   </section>
+  <main id="main">
+   <div class="app-home game-home">
+    <Practice lang={lang} />
+    <section id="modes" class="wrap app-challenge" aria-labelledby="modes-title">
+     <div>
+      <p class="eyebrow">{t('Loop Logic アプリ版', 'Loop Logic app', 'Loop Logic 앱')}</p>
+      <h2 id="modes-title">{ja ? <>3×3の、<span>その先へ。</span></> : lang === 'ko' ? <>다음은 <span>4×4!</span></> : <>Beyond <span>3×3</span></>}</h2>
+      <p>{t('4×4でも、同じAには同じ位置に線を引こう。次の1本はどこに引く？', 'On a 4×4 grid, both A’s still need lines on the same sides. Where would you draw next?', '4×4에서도 두 A의 선 위치는 같아야 해요. 다음 선은 어디에 그을까요?')}</p>
+      <p class="facts">{t('広告なし・3万問以上', '30,000+ ad-free puzzles', '광고 없이 퍼즐 3만 개 이상')}</p>
+      <a class="text-link" href="#download">{t('アプリで遊ぶ', 'Play in the app', '앱에서 플레이')} <span aria-hidden="true">↓</span></a>
+     </div>
+     <AppScreen screen="symbol" lang={lang} alt={t('アプリの4×4の問題。右上と左側のAの上に青い線が1本ずつある', 'A 4×4 puzzle in the app with a blue line above each A.', '두 A의 위쪽에 파란 선이 하나씩 그어진 앱의 4×4 퍼즐')}/>
+    </section>
+    <AdventureStory lang={lang} />
+    <section id="download" class="download section wrap">
+     <img src="/images/icon.png" width="76" height="76" alt="" loading="lazy" />
+     <p class="eyebrow">LOOP LOGIC</p>
+     <h2>{t('アプリで遊ぶ', 'Get the app', '앱에서 플레이')}</h2>
+     <p>{t('iPhone・iPad・Androidで無料ダウンロード', 'Free to download on iPhone, iPad and Android.', 'iPhone, iPad, Android에서 무료로 다운로드하세요.')}</p>
+     <StoreLinks lang={lang} placement="footer" />
+    </section>
+   </div>
+   <SlitherlinkGuide lang={lang} />
   </main>
   <footer class="footer wrap"><div><a class="brand" href={`/${lang}/`}>Loop Logic</a><p>© {new Date().getFullYear()} overpatch</p></div><div class="footer-links"><button id="analytics-settings" hidden>{t('アクセス解析の設定', 'Analytics settings', '분석 설정')}</button><a href={`${legal}privacy/`}>{t('プライバシーポリシー', 'Privacy policy', '개인정보 처리방침 (영문)')}</a><a href={`${legal}terms/`}>{t('利用規約', 'Terms of use', '이용약관 (영문)')}</a></div></footer>
  </body>
